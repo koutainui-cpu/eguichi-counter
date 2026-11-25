@@ -175,6 +175,15 @@ button:focus-visible{outline:2px solid #ffffff88;outline-offset:2px}
 
 /* 顔のまわり：墨と光 */
 #cardCv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+
+/* ---- 当たり・ハズレを大きく ---- */
+.pad{width:clamp(150px,23vw,250px);gap:clamp(8px,2.2vh,14px)}
+.hit,.miss{min-height:clamp(66px,26vh,128px);padding:8px 14px 8px 18px}
+.hit b,.miss b{font-size:clamp(21px,7.4vh,34px)}
+.hit span,.miss span{font-size:clamp(10px,3vh,14px)}
+.hit .ic,.miss .ic{width:clamp(24px,9vh,42px);height:clamp(24px,9vh,42px)}
+.ghost{min-height:clamp(36px,11vh,52px)}
+.ghost b{font-size:clamp(13px,4.2vh,18px)}
 </style>
 </head>
 <body>
