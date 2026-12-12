@@ -220,6 +220,17 @@ button:focus-visible{outline:2px solid #ffffff88;outline-offset:2px}
 .hist{overflow:hidden}
 .hist em{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip}
 .sk span{overflow:hidden;text-overflow:clip}
+.btm{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(5px,1.4vh,10px);width:100%;justify-self:stretch;align-items:stretch;margin-top:clamp(4px,2vh,14px);padding-top:clamp(6px,1.8vh,12px)}
+.btm::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff66,transparent)}
+.btm .ghost{min-height:clamp(30px,9vh,46px);width:100%;min-width:0;padding:4px 12px;gap:8px}
+.btm .ghost b{white-space:nowrap}
+.btm .streak{padding:clamp(4px,1.2vh,8px) 10px}
+.btm .ghost .ic{width:clamp(16px,5vh,26px);height:clamp(16px,5vh,26px)}
+.pad .pct .sub{color:#9a978f}
+.btm .ghost b{font-size:clamp(13px,4vh,18px)}
+.pad .pct{margin-top:0;padding-top:clamp(2px,1vh,8px);flex-direction:column;align-items:center;gap:2px}
+.pad .pct::before{left:6%;right:6%}
+.pad .pct .val{font-size:clamp(30px,min(15vh,6.4vw),92px)}
 .demo-tag{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;font-size:11px;letter-spacing:.3em;color:#000;background:#fff;padding:3px 10px;border-radius:2px;opacity:.85;pointer-events:none}
 </style>
 </head>
@@ -870,7 +881,9 @@ if (!reduce) requestAnimationFrame(bgLoop);
   document.body.insertAdjacentHTML("beforeend", '<div class="demo-tag">デモ画面</div>');
   [["btnHit","pHit"],["btnMiss","pMiss"]].forEach(([b, id]) => { const btn = $(b), ic = btn.querySelector(".ic"), rt = document.createElement("div"); rt.className = "rt"; btn.insertBefore(rt, ic); rt.appendChild(ic); rt.insertAdjacentHTML("beforeend", '<em id="' + id + '"></em>'); });
   $("btnMiss").insertAdjacentHTML("afterend", '<div class="streak" id="streak" aria-live="polite"><div class="sk"><span>ハズレ連続</span><b id="skN">0</b><small>回</small><i id="skMax"></i></div><div class="hist" id="hist"></div></div>');
-  const g = document.createElement("div"); g.className = "grow"; $("btnUndo").before(g); g.append($("btnUndo"), $("btnReset"));
+  // 真ん中の確率 → 右側へ／真ん中の下 → ハズレ連続と一つ戻す／リセットは無し
+  const pctEl = document.querySelector(".board .pct"), btm = document.createElement("div"); btm.className = "btm";
+  pctEl.before(btm); btm.append($("streak"), $("btnUndo")); $("btnMiss").after(pctEl); $("btnReset").remove();
   const pc = v => (Math.round(v * 10) / 10).toFixed(1) + "<small>%</small>";
   function extra(){
     const st = C.state, r = st.rest, h = st.hit;
