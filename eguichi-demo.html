@@ -867,7 +867,7 @@ if (!reduce) requestAnimationFrame(bgLoop);
     const h = []; for (let i = 0; i < 40; i++) h.push(i % 9 === 4 ? "hit" : "miss"); h.push("hit"); for (let i = 0; i < 12; i++) h.push("miss");
     C.state.hit = 20; C.state.rest = 1088; C.state.history = h; C.save();
   }
-  document.body.insertAdjacentHTML("beforeend", '<div class="demo-tag">DEMO</div>');
+  document.body.insertAdjacentHTML("beforeend", '<div class="demo-tag">デモ画面</div>');
   [["btnHit","pHit"],["btnMiss","pMiss"]].forEach(([b, id]) => { const btn = $(b), ic = btn.querySelector(".ic"), rt = document.createElement("div"); rt.className = "rt"; btn.insertBefore(rt, ic); rt.appendChild(ic); rt.insertAdjacentHTML("beforeend", '<em id="' + id + '"></em>'); });
   $("btnMiss").insertAdjacentHTML("afterend", '<div class="streak" id="streak" aria-live="polite"><div class="sk"><span>ハズレ連続</span><b id="skN">0</b><small>回</small><i id="skMax"></i></div><div class="hist" id="hist"></div></div>');
   const g = document.createElement("div"); g.className = "grow"; $("btnUndo").before(g); g.append($("btnUndo"), $("btnReset"));
