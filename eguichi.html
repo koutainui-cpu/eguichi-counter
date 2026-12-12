@@ -744,6 +744,7 @@ const KEY = "eguichi-oripa-counter-v1";
 let state = { hit: 0, rest: 0, history: [] };
 try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+window.__cnt = { get state(){ return state; }, set state(v){ state = v; }, save: () => save(), render: (...a) => render(...a), relayout: () => { try { layout(); } catch (e) {} } };
 function bump(el){ const c = el.id === "pct" ? "bump" : "drop"; el.classList.remove("bump", "drop"); void el.offsetWidth; el.classList.add(c); }
 let curLv = -1;
 function render(changed){
@@ -759,6 +760,7 @@ function render(changed){
   if (curLv >= 0 && n > curLv) { cutin(n); cardsKick(6); ensoT = 0; ensoAge = -1; ensoKind = "enso"; }
   curLv = n;
   if (changed) changed.forEach(id => bump($(id)));
+  (window.__afterRender || []).forEach(f => { try { f(); } catch (e) {} });
 }
 function toast(m){ const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1400); }
 const buzz = () => { if (navigator.vibrate) navigator.vibrate(15); };
@@ -818,7 +820,7 @@ if (!reduce) requestAnimationFrame(bgLoop);
     if (w > avail && w > 0) { el.style.height = h + "px"; el.style.fontSize = Math.floor(base * avail / w) + "px"; }
   }
   function fitAll(){ fit(document.getElementById("hit")); fit(document.getElementById("rest")); }
-  if (typeof render === "function") { const r0 = render; render = function(){ const out = r0.apply(this, arguments); fitAll(); return out; }; }
+  (window.__afterRender = window.__afterRender || []).push(fitAll);
   ["hit","rest"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => fit(el)); el.addEventListener("blur", () => setTimeout(fitAll, 0)); } });
   let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitAll, 200); });
   addEventListener("orientationchange", () => setTimeout(fitAll, 300));
