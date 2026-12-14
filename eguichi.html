@@ -192,6 +192,50 @@ button:focus-visible{outline:2px solid #ffffff88;outline-offset:2px}
 .hit span,.miss span{font-size:clamp(11px,3.3vh,15px)}
 .hit .ic,.miss .ic{width:clamp(28px,10.5vh,48px);height:clamp(28px,10.5vh,48px)}
 .ghost{min-height:clamp(34px,9.6vh,48px)}
+/* ==== ボタン横の確率・ハズレ連続 ==== */
+.pad{grid-template-rows:auto;width:clamp(180px,28vw,300px)}
+.hit,.miss{min-height:clamp(70px,25vh,132px)}
+.rt{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:3.6em}
+.rt .ic{width:clamp(20px,7vh,36px);height:clamp(20px,7vh,36px)}
+.rt em{font-style:normal;font-family:"EgBrush",serif;font-size:clamp(15px,5.4vh,26px);line-height:1;color:var(--ink-text);letter-spacing:.02em;white-space:nowrap}
+.rt em small{font-size:.6em;margin-left:1px}
+.streak{position:relative;border:1px solid #ffffff38;border-radius:4px;padding:clamp(5px,1.4vh,9px) 10px;background:linear-gradient(180deg,#0b0b0bcc,#000c);display:flex;flex-direction:column;gap:clamp(3px,1vh,6px)}
+.streak::before{content:"";position:absolute;inset:3px;border:1px solid #ffffff14;pointer-events:none}
+.sk{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.sk span{font-size:clamp(11px,3.4vh,15px);letter-spacing:.12em;color:#ddd}
+.sk b{font-family:"EgBrush",serif;font-size:clamp(22px,8vh,38px);line-height:.9;color:#fff;transition:color .3s}
+.sk small{font-size:clamp(10px,3vh,13px);color:#bbb}
+.sk i{margin-left:auto;font-style:normal;font-size:clamp(9px,2.8vh,12px);color:#999;letter-spacing:.06em}
+.streak.hot .sk b{color:#ff8a7a;text-shadow:0 0 10px #ff3b2a99}
+.hist{display:flex;gap:clamp(2px,.5vw,4px);justify-content:flex-end;align-items:center;min-height:clamp(14px,4.6vh,22px)}
+.hist u{text-decoration:none;flex:0 0 auto;width:clamp(12px,4.2vh,20px);height:clamp(12px,4.2vh,20px);display:grid;place-items:center;font-size:clamp(9px,3.2vh,15px);line-height:1;color:#888;border-radius:3px}
+.hist u.h{color:#fff}
+.hist u.last{outline:1px solid #ffffffaa;outline-offset:1px;color:#fff;background:#ffffff1a}
+.hist em{font-style:normal;font-size:clamp(9px,2.6vh,11px);color:#777;margin-right:auto;white-space:nowrap}
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.8vh,12px)}
+.grow .ghost{padding:6px 8px;min-height:clamp(34px,10vh,48px)}
+.grow .ghost .ic{width:clamp(16px,5vh,24px);height:clamp(16px,5vh,24px)}
+.grow .ghost b{font-size:clamp(12px,3.8vh,16px);letter-spacing:.04em}
+.pad,.streak,.hist,.sk{min-width:0}
+.hist{overflow:hidden}
+.hist em{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip}
+.sk span{overflow:hidden;text-overflow:clip}
+.btm{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(5px,1.4vh,10px);width:100%;justify-self:stretch;align-items:stretch;margin-top:clamp(4px,2vh,14px);padding-top:clamp(6px,1.8vh,12px)}
+.btm::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff66,transparent)}
+.btm .ghost{min-height:clamp(30px,9vh,46px);width:100%;min-width:0;padding:4px 12px;gap:8px}
+.btm .ghost b{white-space:nowrap}
+.btm .streak{padding:clamp(4px,1.2vh,8px) 10px}
+.btm .ghost .ic{width:clamp(16px,5vh,26px);height:clamp(16px,5vh,26px)}
+.pad .pct .sub{color:#9a978f}
+.btm .ghost b{font-size:clamp(13px,4vh,18px)}
+.pad .pct{margin-top:0;padding-top:clamp(2px,1vh,8px);flex-direction:column;align-items:center;gap:2px}
+.pad .pct::before{left:6%;right:6%}
+.pad .pct .val{font-size:clamp(30px,min(15vh,6.4vw),92px)}
+.hit .bt span,.miss .bt span{display:none}
+.sk i,.hist{display:none}
+.btm .streak{justify-content:center}
+.sk{justify-content:center}
+.demo-tag{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;font-size:11px;letter-spacing:.3em;color:#000;background:#fff;padding:3px 10px;border-radius:2px;opacity:.85;pointer-events:none}
 </style>
 </head>
 <body>
@@ -826,6 +870,32 @@ if (!reduce) requestAnimationFrame(bgLoop);
   addEventListener("orientationchange", () => setTimeout(fitAll, 300));
   if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitAll); }
   fitAll(); setTimeout(fitAll, 600);
+})();
+</script>
+<script>
+/* ==== ボタン横の確率・ハズレ連続 ==== */
+(function(){
+  const $ = id => document.getElementById(id), C = window.__cnt;
+  [["btnHit","pHit"],["btnMiss","pMiss"]].forEach(([b, id]) => { const btn = $(b), ic = btn.querySelector(".ic"), rt = document.createElement("div"); rt.className = "rt"; btn.insertBefore(rt, ic); rt.appendChild(ic); rt.insertAdjacentHTML("beforeend", '<em id="' + id + '"></em>'); });
+  $("btnMiss").insertAdjacentHTML("afterend", '<div class="streak" id="streak" aria-live="polite"><div class="sk"><span>ハズレ連続</span><b id="skN">0</b><small>回</small><i id="skMax"></i></div><div class="hist" id="hist"></div></div>');
+  // 真ん中の確率 → 右側へ／真ん中の下 → ハズレ連続と一つ戻す／リセットは無し
+  const pctEl = document.querySelector(".board .pct"), btm = document.createElement("div"); btm.className = "btm";
+  pctEl.before(btm); btm.append($("streak"), $("btnUndo")); $("btnMiss").after(pctEl); $("btnReset").remove();
+  const pc = v => (Math.round(v * 10) / 10).toFixed(1) + "<small>%</small>";
+  function extra(){
+    const st = C.state, r = st.rest, h = st.hit;
+    $("pHit").innerHTML = r ? pc(h / r * 100) : "--";
+    $("pMiss").innerHTML = r ? pc((r - h) / r * 100) : "--";
+    const H = st.history || []; let n = 0; for (let i = H.length - 1; i >= 0 && H[i] === "miss"; i--) n++;
+    let mx = 0, c = 0; H.forEach(x => { c = x === "miss" ? c + 1 : 0; if (c > mx) mx = c; });
+    $("skN").textContent = n; $("skMax").textContent = mx ? "最大 " + mx : "";
+    $("streak").classList.toggle("hot", n >= 10);
+    const last = H.slice(-8);
+    $("hist").innerHTML = (H.length ? '<em>直近 →</em>' : '<em>まだ記録がありません</em>') + last.map((x, i) => '<u class="' + (x === "hit" ? "h" : "m") + (i === last.length - 1 ? " last" : "") + '">' + (x === "hit" ? "○" : "×") + "</u>").join("");
+  }
+  (window.__afterRender = window.__afterRender || []).push(extra);
+  C.render();
+  setTimeout(C.relayout, 300);
 })();
 </script>
 </body>
